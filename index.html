@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#020608">
+  <title>JARVIS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div id="jarvis">
+
+  <header>
+    <div class="logo">J.A.R.V.I.S</div>
+    <div class="subtitle">INTELLIGENT SYSTEM</div>
+  </header>
+
+  <main>
+
+    <div class="orb" id="orb">
+
+      <div class="ring ring1"></div>
+      <div class="ring ring2"></div>
+      <div class="ring ring3"></div>
+
+      <div class="core">
+        <div class="core-dot"></div>
+      </div>
+
+    </div>
+
+    <div id="state">STANDBY</div>
+
+    <div id="response">
+      Systems ready.
+    </div>
+
+    <div class="command">
+
+      <input
+        id="commandInput"
+        type="text"
+        placeholder="Speak or type a command..."
+        autocomplete="off"
+      >
+
+      <button id="micButton" title="Speak">
+        🎙
+      </button>
+
+      <button id="sendButton" title="Send">
+        ➤
+      </button>
+
+    </div>
+
+    <div class="hint">
+      Tap the microphone and speak
+    </div>
+
+  </main>
+
+</div>
+
+
+<div id="hiddenScreen">
+
+  <div class="hiddenLogo">
+    J.A.R.V.I.S
+  </div>
+
+  <div class="hiddenText">
+    SYSTEM STANDBY
+  </div>
+
+  <button id="showButton">
+    SHOW JARVIS
+  </button>
+
+</div>
+
+
+<script src="script.js"></script>
+
+</body>
+</html>
