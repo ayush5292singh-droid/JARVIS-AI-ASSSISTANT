@@ -1,729 +1,599 @@
-// ==========================================
-// JARVIS
-// VOICE COMMANDS EXECUTE AUTOMATICALLY
-// ==========================================
+const input = document.getElementById("commandInput");
+const micButton = document.getElementById("micButton");
+const sendButton = document.getElementById("sendButton");
+const response = document.getElementById("response");
+const state = document.getElementById("state");
+const jarvis = document.getElementById("jarvis");
+const hiddenScreen = document.getElementById("hiddenScreen");
+const showButton = document.getElementById("showButton");
+const orb = document.getElementById("orb");
 
 
-const jarvis =
-  document.getElementById("jarvis");
-
-const hiddenScreen =
-  document.getElementById("hiddenScreen");
-
-const orb =
-  document.getElementById("orb");
-
-const state =
-  document.getElementById("state");
-
-const response =
-  document.getElementById("response");
-
-const input =
-  document.getElementById("commandInput");
-
-const micButton =
-  document.getElementById("micButton");
-
-const sendButton =
-  document.getElementById("sendButton");
-
-const showButton =
-  document.getElementById("showButton");
-
-
-// ==========================================
+// ================================
 // SPEAK
-// ==========================================
+// ================================
 
 function speak(text) {
 
-  if (!("speechSynthesis" in window)) {
-    return;
-  }
+    if (!("speechSynthesis" in window)) return;
 
-  speechSynthesis.cancel();
+    speechSynthesis.cancel();
 
-  const voice =
-    new SpeechSynthesisUtterance(text);
+    const speech =
+        new SpeechSynthesisUtterance(text);
 
-  voice.rate = 0.9;
-  voice.pitch = 0.9;
-  voice.volume = 1;
+    speech.rate = 0.9;
+    speech.pitch = 0.9;
 
-  voice.onstart = function () {
-    state.textContent = "SPEAKING";
-  };
+    speech.onstart = () => {
+        state.textContent = "SPEAKING";
+    };
 
-  voice.onend = function () {
-    state.textContent = "STANDBY";
-  };
+    speech.onend = () => {
+        state.textContent = "STANDBY";
+    };
 
-  speechSynthesis.speak(voice);
+    speechSynthesis.speak(speech);
 }
 
 
-// ==========================================
+// ================================
 // RESPONSE
-// ==========================================
+// ================================
 
 function reply(text) {
-  response.textContent = text;
+    response.textContent = text;
 }
 
 
-// ==========================================
-// GOOGLE SEARCH
-// ==========================================
+// ================================
+// OPEN URL
+// ================================
 
-function searchGoogle(query) {
+function openURL(url) {
 
-  query = query.trim();
+    // Use the current browser tab.
+    // This avoids popup blocking.
 
-  if (!query) {
-
-    reply("What would you like me to search?");
-
-    speak(
-      "What would you like me to search?"
-    );
-
-    return;
-  }
-
-
-  reply(
-    "Searching Google for " + query
-  );
-
-
-  speak(
-    "Searching Google for " + query
-  );
-
-
-  const url =
-    "https://www.google.com/search?q=" +
-    encodeURIComponent(query);
-
-
-  setTimeout(function () {
-
-    window.open(
-      url,
-      "_blank"
-    );
-
-  }, 500);
+    window.location.href = url;
 }
 
 
-// ==========================================
+// ================================
 // OPEN WEBSITE
-// ==========================================
+// ================================
 
 function openWebsite(site) {
 
-  site = site.trim();
+    site = site.trim();
 
-  if (!site) {
+    if (!site) {
+        reply("Tell me which website to open.");
+        speak("Tell me which website to open.");
+        return;
+    }
 
-    reply(
-      "Which website should I open?"
-    );
+    const lower = site.toLowerCase();
 
-    speak(
-      "Which website should I open?"
-    );
+    const websites = {
 
-    return;
-  }
+        "google":
+        "https://www.google.com",
 
+        "youtube":
+        "https://www.youtube.com",
 
-  const name =
-    site.toLowerCase();
+        "chatgpt":
+        "https://chatgpt.com",
 
+        "github":
+        "https://github.com",
 
-  const websites = {
+        "instagram":
+        "https://www.instagram.com",
 
-    "google":
-      "https://www.google.com",
+        "facebook":
+        "https://www.facebook.com",
 
-    "youtube":
-      "https://www.youtube.com",
+        "wikipedia":
+        "https://www.wikipedia.org",
 
-    "chatgpt":
-      "https://chatgpt.com",
+        "gmail":
+        "https://mail.google.com",
 
-    "github":
-      "https://github.com",
+        "reddit":
+        "https://www.reddit.com",
 
-    "instagram":
-      "https://www.instagram.com",
+        "nasa":
+        "https://www.nasa.gov",
 
-    "facebook":
-      "https://www.facebook.com",
+        "pw":
+        "https://www.pw.live",
 
-    "wikipedia":
-      "https://www.wikipedia.org",
+        "physics wallah":
+        "https://www.pw.live",
 
-    "gmail":
-      "https://mail.google.com",
-
-    "reddit":
-      "https://www.reddit.com",
-
-    "nasa":
-      "https://www.nasa.gov",
-
-    "pw":
-      "https://www.pw.live",
-
-    "physics wallah":
-      "https://www.pw.live",
-
-    "amazon":
-      "https://www.amazon.in"
-
-  };
+        "amazon":
+        "https://www.amazon.in"
+    };
 
 
-  // Known website
+    // Known website
 
-  if (websites[name]) {
+    if (websites[lower]) {
 
-    reply(
-      "Opening " + site
-    );
+        reply("Opening " + site);
+        speak("Opening " + site);
 
-    speak(
-      "Opening " + site
-    );
+        openURL(websites[lower]);
 
-
-    setTimeout(function () {
-
-      window.open(
-        websites[name],
-        "_blank"
-      );
-
-    }, 500);
-
-    return;
-  }
+        return;
+    }
 
 
-  // Direct URL
-
-  if (
-    name.includes(".") ||
-    name.startsWith("http://") ||
-    name.startsWith("https://")
-  ) {
+    // Direct URL
 
     let url = site;
 
-
     if (
-      !url.startsWith("http://") &&
-      !url.startsWith("https://")
+        !url.startsWith("http://") &&
+        !url.startsWith("https://")
     ) {
 
-      url =
-        "https://" + url;
+        url = "https://" + url;
+    }
 
+
+    // If it looks like a URL
+
+    if (
+        site.includes(".") ||
+        site.startsWith("http://") ||
+        site.startsWith("https://")
+    ) {
+
+        reply("Opening " + site);
+        speak("Opening " + site);
+
+        openURL(url);
+
+        return;
+    }
+
+
+    // Unknown website name:
+    // Find it using Google
+
+    reply("Finding " + site);
+    speak("Finding " + site);
+
+    const google =
+        "https://www.google.com/search?q=" +
+        encodeURIComponent(
+            site + " official website"
+        );
+
+    openURL(google);
+}
+
+
+// ================================
+// GOOGLE SEARCH
+// ================================
+
+function searchGoogle(query) {
+
+    query = query.trim();
+
+    if (!query) {
+
+        reply("What should I search?");
+        speak("What should I search?");
+
+        return;
     }
 
 
     reply(
-      "Opening " + site
+        "Searching for " + query
     );
 
     speak(
-      "Opening " + site
+        "Searching for " + query
     );
 
 
-    setTimeout(function () {
-
-      window.open(
-        url,
-        "_blank"
-      );
-
-    }, 500);
-
-    return;
-  }
+    const url =
+        "https://www.google.com/search?q=" +
+        encodeURIComponent(query);
 
 
-  // Unknown website name
-
-  reply(
-    "Finding " + site
-  );
-
-  speak(
-    "Finding " + site
-  );
-
-
-  const searchURL =
-    "https://www.google.com/search?q=" +
-    encodeURIComponent(
-      site + " official website"
-    );
-
-
-  setTimeout(function () {
-
-    window.open(
-      searchURL,
-      "_blank"
-    );
-
-  }, 500);
+    openURL(url);
 }
 
 
-// ==========================================
+// ================================
 // CALCULATOR
-// ==========================================
+// ================================
 
 function calculate(expression) {
 
-  expression =
-    expression.trim();
+    expression =
+        expression
+        .replace(/times/gi, "*")
+        .replace(/multiplied by/gi, "*")
+        .replace(/plus/gi, "+")
+        .replace(/minus/gi, "-")
+        .replace(/divided by/gi, "/");
+
+    if (
+        !/^[0-9+\-*/().%\s]+$/.test(expression)
+    ) {
+
+        reply("I couldn't calculate that.");
+        speak("I couldn't calculate that.");
+
+        return;
+    }
 
 
-  if (
-    !/^[0-9+\-*/().%\s]+$/.test(
-      expression
-    )
-  ) {
+    try {
 
-    reply(
-      "I can calculate basic mathematical expressions."
-    );
-
-    speak(
-      "I can calculate basic mathematical expressions."
-    );
-
-    return;
-  }
+        const answer =
+            Function(
+                '"use strict";return (' +
+                expression +
+                ')'
+            )();
 
 
-  try {
+        reply(
+            expression +
+            " equals " +
+            answer
+        );
 
-    const answer =
-      Function(
-        '"use strict"; return (' +
-        expression +
-        ')'
-      )();
+        speak(
+            expression +
+            " equals " +
+            answer
+        );
 
+    } catch {
 
-    reply(
-      expression +
-      " equals " +
-      answer
-    );
-
-
-    speak(
-      expression +
-      " equals " +
-      answer
-    );
-
-  } catch {
-
-    reply(
-      "I couldn't calculate that."
-    );
-
-    speak(
-      "I couldn't calculate that."
-    );
-
-  }
+        reply("I couldn't calculate that.");
+        speak("I couldn't calculate that.");
+    }
 }
 
 
-// ==========================================
+// ================================
 // HIDE
-// ==========================================
+// ================================
 
 function hideJarvis() {
 
-  if ("speechSynthesis" in window) {
     speechSynthesis.cancel();
-  }
 
-  jarvis.style.display =
-    "none";
+    jarvis.style.display = "none";
 
-  hiddenScreen.style.display =
-    "flex";
+    hiddenScreen.style.display = "flex";
 }
 
 
-// ==========================================
+// ================================
 // SHOW
-// ==========================================
+// ================================
 
 function showJarvis() {
 
-  hiddenScreen.style.display =
-    "none";
+    hiddenScreen.style.display = "none";
 
-  jarvis.style.display =
-    "block";
+    jarvis.style.display = "block";
 
+    reply("JARVIS systems restored.");
 
-  reply(
-    "JARVIS systems restored."
-  );
-
-  speak(
-    "JARVIS systems restored."
-  );
+    speak("JARVIS systems restored.");
 }
 
 
-// ==========================================
-// GO BACK
-// ==========================================
-
-function goBack() {
-
-  reply(
-    "Going back."
-  );
-
-  speak(
-    "Going back."
-  );
-
-
-  setTimeout(function () {
-
-    history.back();
-
-  }, 500);
-}
-
-
-// ==========================================
-// COMMAND PROCESSOR
-// ==========================================
+// ================================
+// PROCESS COMMAND
+// ================================
 
 function processCommand(command) {
 
-  let text =
-    command.trim();
+    let text = command.trim();
+
+    if (!text) return;
 
 
-  if (!text) {
-    return;
-  }
+    // Remove wake words
 
+    text = text.replace(
+        /^hey jarvis[\s,]*/i,
+        ""
+    );
 
-  // Remove Hey Jarvis / Jarvis
-
-  text =
-    text.replace(
-      /^hey jarvis[\s,]*/i,
-      ""
+    text = text.replace(
+        /^jarvis[\s,]*/i,
+        ""
     );
 
 
-  text =
-    text.replace(
-      /^jarvis[\s,]*/i,
-      ""
-    );
+    const lower =
+        text.toLowerCase();
 
 
-  const lower =
-    text.toLowerCase();
+    // ----------------------------
+    // OPEN
+    // ----------------------------
 
+    if (
+        lower.startsWith("open ")
+    ) {
 
-  // HELLO
+        openWebsite(
+            text.substring(5)
+        );
 
-  if (
-    lower === "hello" ||
-    lower === "hi"
-  ) {
+        return;
+    }
 
-    const answer =
-      "Hello. How can I help you?";
 
-    reply(answer);
-    speak(answer);
+    // ----------------------------
+    // SEARCH GOOGLE
+    // ----------------------------
 
-    return;
-  }
+    if (
+        lower.startsWith(
+            "search google "
+        )
+    ) {
 
+        searchGoogle(
+            text.substring(14)
+        );
 
-  // OPEN
+        return;
+    }
 
-  if (
-    lower.startsWith("open ")
-  ) {
 
-    openWebsite(
-      text.substring(5)
-    );
+    // ----------------------------
+    // SEARCH
+    // ----------------------------
 
-    return;
-  }
+    if (
+        lower.startsWith("search ")
+    ) {
 
+        searchGoogle(
+            text.substring(7)
+        );
 
-  // SEARCH GOOGLE
+        return;
+    }
 
-  if (
-    lower.startsWith(
-      "search google "
-    )
-  ) {
 
-    searchGoogle(
-      text.substring(14)
-    );
+    // ----------------------------
+    // CALCULATE
+    // ----------------------------
 
-    return;
-  }
+    if (
+        lower.startsWith("calculate ")
+    ) {
 
+        calculate(
+            text.substring(10)
+        );
 
-  // SEARCH
+        return;
+    }
 
-  if (
-    lower.startsWith("search ")
-  ) {
 
-    searchGoogle(
-      text.substring(7)
-    );
+    // ----------------------------
+    // TIME
+    // ----------------------------
 
-    return;
-  }
+    if (
+        lower === "time" ||
+        lower.includes("what time")
+    ) {
 
+        const time =
+            new Date().toLocaleTimeString(
+                [],
+                {
+                    hour: "2-digit",
+                    minute: "2-digit"
+                }
+            );
 
-  // CALCULATE
+        reply(
+            "The time is " + time
+        );
 
-  if (
-    lower.startsWith(
-      "calculate "
-    )
-  ) {
+        speak(
+            "The time is " + time
+        );
 
-    calculate(
-      text.substring(10)
-    );
+        return;
+    }
 
-    return;
-  }
 
+    // ----------------------------
+    // DATE
+    // ----------------------------
 
-  // TIME
+    if (
+        lower === "date" ||
+        lower.includes("today")
+    ) {
 
-  if (
-    lower.includes("what time") ||
-    lower === "time"
-  ) {
+        const date =
+            new Date().toLocaleDateString(
+                [],
+                {
+                    weekday: "long",
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric"
+                }
+            );
 
-    const time =
-      new Date().toLocaleTimeString(
-        [],
-        {
-          hour: "2-digit",
-          minute: "2-digit"
-        }
-      );
+        reply(
+            "Today is " + date
+        );
 
+        speak(
+            "Today is " + date
+        );
 
-    const answer =
-      "The current time is " +
-      time;
+        return;
+    }
 
 
-    reply(answer);
-    speak(answer);
+    // ----------------------------
+    // BACK
+    // ----------------------------
 
-    return;
-  }
+    if (
+        lower === "go back" ||
+        lower === "back"
+    ) {
 
+        history.back();
 
-  // DATE
+        return;
+    }
 
-  if (
-    lower.includes("date") ||
-    lower.includes("today")
-  ) {
 
-    const date =
-      new Date().toLocaleDateString(
-        [],
-        {
-          weekday: "long",
-          year: "numeric",
-          month: "long",
-          day: "numeric"
-        }
-      );
+    // ----------------------------
+    // DISAPPEAR
+    // ----------------------------
 
+    if (
+        lower === "disappear" ||
+        lower === "go away" ||
+        lower === "hide yourself"
+    ) {
 
-    const answer =
-      "Today is " +
-      date;
+        hideJarvis();
 
+        return;
+    }
 
-    reply(answer);
-    speak(answer);
 
-    return;
-  }
+    // ----------------------------
+    // SHOW
+    // ----------------------------
 
+    if (
+        lower === "show yourself" ||
+        lower === "come back"
+    ) {
 
-  // BACK
+        showJarvis();
 
-  if (
-    lower === "go back" ||
-    lower === "back"
-  ) {
+        return;
+    }
 
-    goBack();
 
-    return;
-  }
+    // ----------------------------
+    // STOP
+    // ----------------------------
 
+    if (
+        lower === "stop" ||
+        lower === "stop speaking"
+    ) {
 
-  // DISAPPEAR
+        speechSynthesis.cancel();
 
-  if (
-    lower === "disappear" ||
-    lower === "go away" ||
-    lower === "hide yourself"
-  ) {
+        state.textContent = "STANDBY";
 
-    hideJarvis();
+        reply("Stopped.");
 
-    return;
-  }
+        return;
+    }
 
 
-  // SHOW
+    // ----------------------------
+    // HELLO
+    // ----------------------------
 
-  if (
-    lower === "show yourself" ||
-    lower === "come back"
-  ) {
+    if (
+        lower === "hi" ||
+        lower === "hello"
+    ) {
 
-    showJarvis();
+        reply(
+            "Hello. How can I help you?"
+        );
 
-    return;
-  }
+        speak(
+            "Hello. How can I help you?"
+        );
 
+        return;
+    }
 
-  // STOP
 
-  if (
-    lower === "stop" ||
-    lower === "stop speaking"
-  ) {
+    // ----------------------------
+    // ANY OTHER QUESTION
+    // ----------------------------
 
-    speechSynthesis.cancel();
-
-    state.textContent =
-      "STANDBY";
-
-    reply(
-      "Stopped."
-    );
-
-    return;
-  }
-
-
-  // HELP
-
-  if (
-    lower === "help" ||
-    lower === "what can you do"
-  ) {
-
-    const answer =
-      "I can search the web, open websites, calculate numbers, tell you the time and date, and respond to voice commands.";
-
-    reply(answer);
-    speak(answer);
-
-    return;
-  }
-
-
-  // UNKNOWN QUESTION
-  // Search it on Google
-
-  searchGoogle(text);
+    searchGoogle(text);
 }
 
 
-// ==========================================
-// MANUAL SEND
-// ==========================================
+// ================================
+// MANUAL COMMAND
+// ================================
 
 sendButton.addEventListener(
-  "click",
-  function () {
+    "click",
+    () => {
 
-    const command =
-      input.value.trim();
+        const command =
+            input.value.trim();
 
+        if (!command) return;
 
-    if (!command) {
-      return;
+        processCommand(command);
+
     }
-
-
-    processCommand(command);
-
-    input.value = "";
-
-  }
 );
 
 
-// ==========================================
+// ================================
 // ENTER
-// ==========================================
+// ================================
 
 input.addEventListener(
-  "keydown",
-  function (event) {
+    "keydown",
+    event => {
 
-    if (
-      event.key === "Enter"
-    ) {
+        if (event.key === "Enter") {
 
-      sendButton.click();
+            const command =
+                input.value.trim();
 
+            if (!command) return;
+
+            processCommand(command);
+        }
     }
-
-  }
 );
 
 
-// ==========================================
-// VOICE RECOGNITION
-// ==========================================
+// ================================
+// VOICE
+// ================================
 
 const SpeechRecognition =
-  window.SpeechRecognition ||
-  window.webkitSpeechRecognition;
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
 
 
 let recognition = null;
@@ -733,172 +603,142 @@ let listening = false;
 
 if (SpeechRecognition) {
 
-  recognition =
-    new SpeechRecognition();
+    recognition =
+        new SpeechRecognition();
 
 
-  recognition.lang =
-    "en-IN";
+    recognition.lang = "en-IN";
+
+    recognition.continuous = false;
+
+    recognition.interimResults = false;
 
 
-  recognition.continuous =
-    false;
+    recognition.onstart = () => {
 
+        listening = true;
 
-  recognition.interimResults =
-    false;
-
-
-  recognition.onstart =
-    function () {
-
-      listening = true;
-
-      jarvis.classList.add(
-        "listening"
-      );
-
-      state.textContent =
-        "LISTENING";
-
-      reply(
-        "I'm listening..."
-      );
-    };
-
-
-  recognition.onresult =
-    function (event) {
-
-      const spokenText =
-        event.results[0][0]
-          .transcript;
-
-
-      // ⭐ WRITE VOICE INTO BOX
-
-      input.value =
-        spokenText;
-
-
-      // ⭐ AUTOMATICALLY EXECUTE
-
-      setTimeout(function () {
-
-        processCommand(
-          spokenText
+        jarvis.classList.add(
+            "listening"
         );
 
-        input.value = "";
+        state.textContent =
+            "LISTENING";
 
-      }, 250);
-
+        reply(
+            "Listening..."
+        );
     };
 
 
-  recognition.onerror =
-    function (event) {
+    recognition.onresult = event => {
 
-      console.log(
-        "Voice error:",
-        event.error
-      );
+        const spoken =
+            event.results[0][0]
+            .transcript
+            .trim();
 
 
-      reply(
-        "I couldn't hear you. Try again."
-      );
+        // Put speech into input
 
+        input.value = spoken;
+
+
+        // ⭐ DIRECTLY EXECUTE
+
+        processCommand(spoken);
     };
 
 
-  recognition.onend =
-    function () {
+    recognition.onerror = event => {
 
-      listening = false;
+        console.log(
+            "Speech error:",
+            event.error
+        );
 
-      jarvis.classList.remove(
-        "listening"
-      );
+        reply(
+            "I couldn't hear that. Try again."
+        );
+    };
 
-      state.textContent =
-        "STANDBY";
 
+    recognition.onend = () => {
+
+        listening = false;
+
+        jarvis.classList.remove(
+            "listening"
+        );
+
+        state.textContent =
+            "STANDBY";
     };
 
 }
 
 
-// ==========================================
+// ================================
 // START LISTENING
-// ==========================================
+// ================================
 
 function startListening() {
 
-  if (!recognition) {
+    if (!recognition) {
 
-    reply(
-      "Voice recognition is not supported in this browser."
-    );
+        reply(
+            "Voice recognition is not supported here."
+        );
 
-    return;
-  }
-
-
-  if (listening) {
-
-    recognition.stop();
-
-    return;
-  }
+        return;
+    }
 
 
-  try {
+    if (listening) {
 
-    recognition.start();
+        recognition.stop();
 
-  } catch (error) {
+        return;
+    }
 
-    console.log(error);
 
-  }
+    try {
+
+        recognition.start();
+
+    } catch (error) {
+
+        console.log(error);
+
+    }
 }
 
 
-// ==========================================
-// MICROPHONE
-// ==========================================
+// ================================
+// MIC
+// ================================
 
 micButton.addEventListener(
-  "click",
-  startListening
+    "click",
+    startListening
 );
 
 
-// ==========================================
-// TAP JARVIS CORE TO LISTEN
-// ==========================================
+// ================================
+// ORB
+// ================================
 
 orb.addEventListener(
-  "click",
-  startListening
+    "click",
+    startListening
 );
 
 
-// ==========================================
-// SHOW BUTTON
-// ==========================================
+// ================================
+// SHOW
+// ================================
 
 showButton.addEventListener(
-  "click",
-  showJarvis
-);
-
-
-// ==========================================
-// STARTUP
-// ==========================================
-
-reply(
-  "Systems ready."
+    "click",
+    showJarvis
 );
